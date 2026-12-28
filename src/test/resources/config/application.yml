@@ -1,0 +1,4 @@
+# Tests do not need Eureka or infra/.env.
+eureka:
+  client:
+    enabled: false

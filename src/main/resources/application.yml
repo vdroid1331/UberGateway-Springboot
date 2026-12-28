@@ -1,0 +1,63 @@
+spring:
+  config:
+    # Local settings and secrets. Environment variables override them.
+    import: "optional:file:../infra/.env[.properties],optional:file:./infra/.env[.properties]"
+  application:
+    name: UberGateway
+  cloud:
+    loadbalancer:
+      cache:
+        # The Eureka client already keeps a local copy
+        enabled: false
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000
+            response-timeout: 15s
+          websocket:
+            allowed-origins: ["${gateway.app-urls.rider}", "${gateway.app-urls.driver}", "${gateway.app-urls.admin}"]
+          default-filters:
+            # Removes /rider, /driver or /admin
+            - StripPrefix=1
+          # Anything not listed here cannot be reached from outside
+          routes:
+            - id: auth
+              uri: lb://UberAuthService
+              predicates: ["Path=/{app}/api/v1/auth/**"]
+            - id: booking
+              uri: lb://UberBookingService
+              predicates: ["Path=/{app}/api/v1/booking/**"]
+            - id: profiles
+              uri: lb://UberEntityService
+              predicates: ["Path=/{app}/api/v1/riders/**,/{app}/api/v1/drivers/**"]
+            - id: reviews
+              uri: lb://UberReviewService
+              predicates: ["Path=/{app}/api/v1/reviews/**"]
+            - id: driver-location
+              uri: lb://LocationService
+              predicates: ["Path=/driver/api/location/drivers"]
+            - id: websocket
+              uri: lb:ws://UberSocketServer
+              predicates: ["Path=/{app}/ws"]
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+gateway:
+  auth-url: ${AUTH_URL:http://localhost:7475}
+  cookie-secure: ${COOKIE_SECURE:true}
+  app-urls:
+    rider: ${RIDER_APP_URL:http://localhost:5173}
+    driver: ${DRIVER_APP_URL:http://localhost:5174}
+    admin: ${ADMIN_APP_URL:http://localhost:5175}
