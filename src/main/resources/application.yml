@@ -28,6 +28,9 @@ spring:
             - id: booking
               uri: lb://UberBookingService
               predicates: ["Path=/{app}/api/v1/booking/**"]
+            - id: payments
+              uri: lb://UberPaymentService
+              predicates: ["Path=/{app}/api/v1/payments/**"]
             - id: profiles
               uri: lb://UberEntityService
               predicates: ["Path=/{app}/api/v1/riders/**,/{app}/api/v1/drivers/**"]
