@@ -40,6 +40,9 @@ spring:
             - id: driver-location
               uri: lb://LocationService
               predicates: ["Path=/driver/api/location/drivers/**"]
+            - id: map
+              uri: lb://LocationService
+              predicates: ["Path=/rider/api/location/map/**,/driver/api/location/map/**"]
             - id: websocket
               uri: lb:ws://UberSocketServer
               predicates: ["Path=/{app}/ws"]
