@@ -156,6 +156,7 @@ class GatewayTest {
     void saysSoWhenAServiceIsDown() throws Exception {
         assertThat(send("GET", "/rider/api/v1/reviews", "Cookie", "rider_access=good").statusCode()).isEqualTo(503);
         assertThat(send("GET", "/rider/api/v1/riders/me", "Cookie", "rider_access=good").statusCode()).isEqualTo(503);
+        assertThat(send("GET", "/driver/api/v1/support/chat", "Cookie", "driver_access=good").statusCode()).isEqualTo(503);
         assertThat(send("GET", "/admin/api/v1/admin/overview", "Cookie", "admin_access=good").statusCode()).isEqualTo(503);
         assertThat(send("GET", "/admin/api/location/live/count", "Cookie", "admin_access=good").statusCode()).isEqualTo(404); // for services only
         assertThat(send("GET", "/rider/api/v1/booking/1", "Cookie", "rider_access=nokeys").statusCode()).isEqualTo(503);

@@ -11,6 +11,7 @@ Part of a ride-hailing backend built from microservices. [uber-springboot-platfo
 - Refuses changes from other sites. The `Origin` must be the app's, and the `<app>_csrf` cookie must be repeated in the `X-CSRF-Token` header.
 - Removes headers that only it may send, such as `X-App` and `X-Client-Ip`.
 - Some paths exist for one app only: `/admin/api/v1/admin` and the live map are not there for riders and drivers.
+- Support has one address for all: `/<app>/api/v1/support`. The service checks who may do what.
 - Routes only what is listed in `application.yml`. Internal endpoints and the payment webhook answer 404.
 - Passes WebSockets through at `/<app>/ws`.
 

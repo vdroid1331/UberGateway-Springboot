@@ -46,6 +46,9 @@ spring:
             - id: live-map
               uri: lb://LocationService
               predicates: ["Path=/admin/api/location/live"]
+            - id: support
+              uri: lb://UberSupportService
+              predicates: ["Path=/{app}/api/v1/support/**"]
             - id: admin
               uri: lb://UberAdminService
               predicates: ["Path=/admin/api/v1/admin/**"]
