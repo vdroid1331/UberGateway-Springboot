@@ -145,6 +145,16 @@ class GatewayTest {
     }
 
     @Test
+    void aSharedRideNeedsNoAccount() throws Exception {
+        assertThat(send("GET", "/rider/api/v1/booking/shared/abc").statusCode()).isEqualTo(200);
+        assertThat(send("GET", "/rider/api/v1/booking/shared/abc", "Cookie", "rider_access=expired").body()).doesNotContain("authorization");
+        assertThat(send("GET", "/driver/api/v1/booking/shared/abc").statusCode()).isEqualTo(401);
+        assertThat(send("GET", "/rider/api/v1/booking/sharedx").statusCode()).isEqualTo(401);
+        assertThat(send("POST", "/rider/api/v1/booking/shared/abc", "Cookie", "rider_csrf=abc", "X-CSRF-Token", "abc").statusCode()).isEqualTo(401);
+        assertThat(send("GET", "/rider/api/v1/booking/shared/%2e%2e/1").body()).doesNotContain("authorization"); // no way in without a token
+    }
+
+    @Test
     void internalPathsAreNotRouted() throws Exception {
         for (String path : new String[]{"/rider/internal/token", "/rider/api/socket/newride", "/rider/api/location/nearby/drivers",
                 "/rider/actuator/health", "/rider/api/location/live", "/rider/api/v1/admin/overview", "/rider/v3/api-docs", "/api/v1/booking/1", "/internal/token"}) {
@@ -158,6 +168,8 @@ class GatewayTest {
         assertThat(send("GET", "/rider/api/v1/riders/me", "Cookie", "rider_access=good").statusCode()).isEqualTo(503);
         assertThat(send("GET", "/driver/api/v1/support/chat", "Cookie", "driver_access=good").statusCode()).isEqualTo(503);
         assertThat(send("GET", "/admin/api/v1/admin/overview", "Cookie", "admin_access=good").statusCode()).isEqualTo(503);
+        assertThat(send("GET", "/admin/api/location/live/demand", "Cookie", "admin_access=good").statusCode()).isEqualTo(503);
+        assertThat(send("GET", "/rider/api/v1/businesses/me", "Cookie", "rider_access=good").statusCode()).isEqualTo(503);
         assertThat(send("GET", "/admin/api/location/live/count", "Cookie", "admin_access=good").statusCode()).isEqualTo(404); // for services only
         assertThat(send("GET", "/rider/api/v1/booking/1", "Cookie", "rider_access=nokeys").statusCode()).isEqualTo(503);
     }

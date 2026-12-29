@@ -83,8 +83,10 @@ class BrowserFilter implements WebFilter, Ordered {
         String token = cookie(request, app.accessCookie());
         // Auth decides itself what works without a token: signing in must be possible with an expired one
         boolean authPath = path.startsWith(app.path() + "/api/v1/auth/");
+        // Whoever got the link to a ride has no account
+        boolean open = authPath || request.getMethod() == HttpMethod.GET && path.startsWith("/rider/api/v1/booking/shared/");
         return (token == null ? Mono.just("") : decoder.decode(token).map(jwt -> token).onErrorReturn(BadJwtException.class, ""))
-                .flatMap(valid -> valid.isEmpty() && !authPath
+                .flatMap(valid -> valid.isEmpty() && !open
                         ? refuse(exchange, HttpStatus.UNAUTHORIZED, "Sign in to continue.")
                         : chain.filter(forward(exchange, app, valid, authPath)))
                 .onErrorResume(ex -> !exchange.getResponse().isCommitted() && isDown(ex), ex -> {

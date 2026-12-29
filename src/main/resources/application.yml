@@ -33,7 +33,7 @@ spring:
               predicates: ["Path=/{app}/api/v1/payments/**"]
             - id: profiles
               uri: lb://UberEntityService
-              predicates: ["Path=/{app}/api/v1/riders/**,/{app}/api/v1/drivers/**"]
+              predicates: ["Path=/{app}/api/v1/riders/**,/{app}/api/v1/drivers/**,/{app}/api/v1/businesses/**"]
             - id: reviews
               uri: lb://UberReviewService
               predicates: ["Path=/{app}/api/v1/reviews/**"]
@@ -45,7 +45,7 @@ spring:
               predicates: ["Path=/rider/api/location/map/**,/driver/api/location/map/**"]
             - id: live-map
               uri: lb://LocationService
-              predicates: ["Path=/admin/api/location/live"]
+              predicates: ["Path=/admin/api/location/live,/admin/api/location/live/demand"]
             - id: support
               uri: lb://UberSupportService
               predicates: ["Path=/{app}/api/v1/support/**"]
